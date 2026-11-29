@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowDown, ArrowRight, Check, ChevronDown, CornerDownRight, ScanLine, Trophy } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, CornerDownRight, ScanLine, Trophy } from 'lucide-react';
 import Navbar from '../components/shared/Navbar';
 import Footer from '../components/shared/Footer';
 import KataTelemetryPreview from '../components/landing/KataTelemetryPreview';
@@ -98,11 +98,12 @@ export default function Home() {
         <div className={cn(pageWidth, 'grid items-center gap-12 lg:grid-cols-12 lg:gap-10')}>
           <div className="min-w-0 lg:col-span-7 lg:pr-5">
             <p className={eyebrow}>Combat sports development pilot</p>
-            <h1 id="hero-heading" className="mt-6 max-w-3xl font-display text-[2.75rem] font-bold leading-[1.08] tracking-[-0.035em] sm:text-6xl lg:text-[4.5rem]">More time<br className="hidden sm:block" /> on the mat.</h1>
-            <p className="mt-7 max-w-xl text-lg leading-relaxed text-text-secondary">Athlete accounts, local tournament brackets, and experimental 2D kata feedback—built around a focused karate club pilot with clear engineering boundaries.</p>
+            <h1 id="hero-heading" className="mt-6 max-w-3xl font-display text-[2.75rem] font-bold leading-[1.08] tracking-[-0.035em] sm:text-6xl lg:text-[4.5rem]">Train smarter.<br className="hidden sm:block" /> Compete better.</h1>
+            <p className="mt-7 max-w-xl text-lg leading-relaxed text-text-secondary">Computer vision-assisted karate training, athlete development and digital tournament management — united in one platform.</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Link href="/signup" className={primaryLink}>Create Athlete Account<ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>
-              <Link href="#how" className={secondaryLink}>See How It Works<ArrowDown aria-hidden="true" className="h-4 w-4" /></Link>
+              <Link href="/demo" className={primaryLink}>Try the interactive demo</Link>
+              <Link href="#how" className={secondaryLink}>See How It Works</Link>
+              <Link href="/showcase" className="inline-flex min-h-12 items-center px-3 text-sm font-semibold underline underline-offset-4">Explore the project</Link>
             </div>
             <p className="mt-6 max-w-xl text-xs leading-relaxed text-text-secondary">Saved account workflows. Experimental analysis. No measured traction is claimed.</p>
             <div className="mt-9 border-t border-border pt-5">
@@ -190,7 +191,7 @@ export default function Home() {
       <section aria-labelledby="closing-heading" className={cn(pageWidth, 'pb-20 pt-4')}>
         <div className="grid items-center gap-8 rounded-2xl border border-border bg-surface p-8 sm:p-10 lg:grid-cols-[1fr_auto] lg:p-14">
           <div><p className={eyebrow}>Your next step</p><h2 id="closing-heading" className="mt-4 max-w-xl font-display text-3xl font-bold leading-[1.15] tracking-[-0.025em] sm:text-4xl">A focused pilot.<br />A clear first step.</h2><p className="mt-5 max-w-prose text-sm leading-relaxed text-text-secondary">Create an athlete account, explore the saved workflows and help shape a useful karate-club pilot. Professional access requires review; checkout remains disabled.</p></div>
-          <div className="flex flex-col items-start gap-4 lg:items-center"><Link href="/signup" className={primaryLink}>Create Athlete Account<ArrowRight aria-hidden="true" className="h-4 w-4" /></Link><Link href="/features" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-text-secondary hover:text-text-primary">View Product Status<CornerDownRight aria-hidden="true" className="h-4 w-4" /></Link></div>
+          <div className="flex flex-col items-start gap-4 lg:items-center"><Link href="/demo" className={primaryLink}>Try the interactive demo</Link><Link href="/features" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-text-secondary hover:text-text-primary">View Product Status<CornerDownRight aria-hidden="true" className="h-4 w-4" /></Link></div>
         </div>
       </section>
     </main>

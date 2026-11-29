@@ -15,6 +15,7 @@ import Footer from '../../components/shared/Footer';
 import { GlassCard } from '../../components/shared/GlassCard';
 import { AnimatedBadge } from '../../components/shared/AnimatedBadge';
 import { VideoOverlay } from '../../components/kata/VideoOverlay';
+import FrameInspector from '../../components/kata/FrameInspector';
 import { WebcamRecorder } from '../../components/kata/WebcamRecorder';
 
 import {
@@ -288,8 +289,8 @@ export default function KataAnalyzerPage() {
           time: f.timestamp,
           Speed: peakSpeed,
           Sway: f.metrics?.balance_sway || 0,
-          LKnee: f.metrics?.angles?.left_knee || 180,
-          RKnee: f.metrics?.angles?.right_knee || 180
+          LKnee: f.metrics?.angles?.left_knee ?? null,
+          RKnee: f.metrics?.angles?.right_knee ?? null
         };
       });
   };
@@ -550,6 +551,7 @@ export default function KataAnalyzerPage() {
                   />
                 </div>
 
+                <FrameInspector frames={result.frames} currentTime={currentTime} />
                 {/* Video controls */}
                 <div className="p-4 border-t border-border bg-surface/30">
                   <div className="flex flex-col gap-3">

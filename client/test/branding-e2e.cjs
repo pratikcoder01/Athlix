@@ -322,7 +322,7 @@ async function checkRoute(page, specification, theme, extra = false) {
       await page.goto(base + '/login', { waitUntil: 'networkidle' });
       await page.locator('a[data-brand-logo]:visible').first().focus();
       await page.keyboard.press('Enter'); await page.waitForURL(origin + '/');
-      await page.getByRole('heading', { level: 1, name: /More time on the mat/ }).waitFor();
+      await page.getByRole('heading', { level: 1, name: /Train smarter/ }).waitFor();
     } finally { for (const { context } of sessions.values()) await context.close(); }
   }
   assert.deepEqual(errors, [], 'No page exceptions or hydration failures');
