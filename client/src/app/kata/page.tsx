@@ -563,6 +563,7 @@ export default function KataAnalyzerPage() {
                       </span>
                       <input
                         type="range"
+                        aria-label="Video timestamp in seconds"
                         min={0}
                         max={result.duration || 1}
                         step={0.01}
@@ -591,6 +592,7 @@ export default function KataAnalyzerPage() {
                         </button>
                         <button
                           onClick={togglePlayback}
+                          aria-label={isPlaying ? 'Pause video' : 'Play video'}
                           className="p-2 bg-accent text-accent-ink rounded-md hover:bg-accent-hover transition-colors"
                         >
                           {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -632,6 +634,7 @@ export default function KataAnalyzerPage() {
                           <button
                             key={rate}
                             onClick={() => changeSpeed(rate)}
+                            aria-pressed={playbackRate === rate}
                             className={`px-2 py-1 rounded font-bold transition-all ${
                               playbackRate === rate ? 'bg-background text-accent shadow-sm' : 'text-text-secondary hover:text-text-primary'
                             }`}
