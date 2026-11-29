@@ -20,14 +20,16 @@ The pose sequence is first-party authored mathematical geometry, not human foota
 
 ## Three-minute pitch and recording script
 
-1. 0:00–0:20: Introduce the fragmented karate-club workflow and narrow proposed pilot.
-2. 0:20–1:05: Scrub Kata lab frames, explain the cosine-rule angle and dashed reference, download the labeled synthetic report.
-3. 1:05–1:45: Show five entrants, automatic byes, winner progression and champion. Reset.
-4. 1:45–2:15: Add a fictional practice session and mark attendance; show changing totals.
-5. 2:15–2:45: Open technical showcase; explain secured real-product boundaries and private CV worker.
+1. 0:00–0:45: Deliver the owner's [personal pitch opening](PITCH_OPENING.md), preserved verbatim. This is a rehearsal allocation, not a measured recording duration.
+2. 0:45–1:25: Scrub Kata lab frames, explain the cosine-rule angle and dashed reference, download the labeled synthetic report.
+3. 1:25–2:00: Show five entrants, automatic byes, winner progression and champion. Reset.
+4. 2:00–2:20: Add a fictional practice session and mark attendance; show changing totals.
+5. 2:20–2:45: Open technical showcase; explain secured real-product boundaries and private CV worker.
 6. 2:45–3:00: State current evaluation limits and the permissioned club pilot next step.
 
 This is a recording script, not a completed demo video.
+
+Presenter note: until the consented clip and actual analysis outputs are integrated, describe the public pose sequence as a synthetic explanation of the calculations, not a live or recorded MediaPipe analysis. Personal experience in the opening is owner-supplied; historical contributor attribution remains in Git.
 
 ## Judge questions
 
