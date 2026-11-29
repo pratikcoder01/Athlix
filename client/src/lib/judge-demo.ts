@@ -1,7 +1,10 @@
 // Browser-local fixtures; pure bracket policy has no transport or database imports.
 import { generateSingleElimination, advanceWinners, type SafeBracket } from '../../../server/src/utils/tournamentPolicy';
 export const roster = ['Ari', 'Blair', 'Casey', 'Dev', 'Emery', 'Fin', 'Gray', 'Harper'].map((name, i) => ({ id: (i + 1).toString(16).padStart(24, '0'), name: `${name} (sample)` }));
-export function newBracket(count = 5) { return generateSingleElimination(roster.slice(0, count).map(p => p.id)); }
+export function newBracket(count = 5) {
+  if (!Number.isInteger(count) || count < 2 || count > roster.length) throw Error('Choose 2–8 sample entrants');
+  return generateSingleElimination(roster.slice(0, count).map(p => p.id));
+}
 export function chooseWinner(tree: SafeBracket, round: number, match: number, id: string, expectedVersion: number, version: number) {
   if (version !== expectedVersion) throw Error('This sample result is stale. Review the current bracket.');
   const next: SafeBracket = structuredClone(tree);

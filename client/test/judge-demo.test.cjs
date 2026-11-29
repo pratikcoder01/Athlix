@@ -4,6 +4,11 @@ const fs = require('node:fs');
 const ts = require('typescript');
 require.extensions['.ts'] = (module, filename) => module._compile(ts.transpileModule(fs.readFileSync(filename,'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText, filename);
 const { newBracket, chooseWinner, frames, jointAngle } = require('../src/lib/judge-demo.ts');
+test('invalid roster sizes and duplicate production-policy registrations are rejected', () => {
+  for(const count of [0,1,9,2.5,NaN]) assert.throws(()=>newBracket(count));
+  const {generateSingleElimination}=require('../../server/src/utils/tournamentPolicy.ts');
+  assert.throws(()=>generateSingleElimination(['000000000000000000000001','000000000000000000000001']));
+});
 test('five entrants resolve byes and advance to a deterministic champion without mutating previous states', () => {
   let tree = newBracket(), version=0; const original=JSON.stringify(tree);
   for(let round=0;round<tree.rounds.length;round++) for(let match=0;match<tree.rounds[round].matches.length;match++) {

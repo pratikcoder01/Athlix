@@ -1,0 +1,9 @@
+# Increment verification — 29 November 2026
+
+Executed locally: clean locked `npm ci --legacy-peer-deps`; full ESLint; client/server TypeScript; 76 client tests; three new Python evaluation workflow tests; client/server production build with Google Fonts network guard; dependency audit (zero vulnerabilities). A chart correction preserves missing knee angles as null rather than inventing 180 degrees. The corrected production build and landing browser checks passed. Roster-size/duplicate guards have focused unit coverage.
+
+The new compiled-browser suite passed 48 viewport checks across home/demo/showcase, both themes, widths320/375/390/768/1024/1440/1920/3840; frame navigation, JSON download, complete bracket progression, sample training/attendance/reset, unexpected-API isolation and six main-region Axe checks. Twelve actual after screenshots plus four genuine baseline home screenshots are in screenshots/. Listener-free transport does not prove Next HTTP routing, auth rewrites or hosted CV.
+
+Hosted public verification: first API probe timed out; one bounded retry passed five frontend/API health/readiness/CORS contracts. No authenticated production flow or video was submitted. Native inference, Mongo transactions, cross-role authorization, upload validation and full Python regression results must be taken from this branch's actual CI, not inferred from the baseline.
+
+Historical baseline `6e31fb2` [CI](https://github.com/pratikcoder01/Athlix/actions/runs/46261670382) passed561JS/37Python tests,40accessibility cases and560branding viewport checks. These totals belong to the baseline, not this increment. Lighthouse13.6.0 measurements for home/demo are configured against the real isolated Next server in CI; scores must be read from actual reports. No local Lighthouse score, human-video accuracy or customer outcome is claimed.
