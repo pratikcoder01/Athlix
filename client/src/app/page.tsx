@@ -194,6 +194,12 @@ export default function Home() {
           <div className="flex flex-col items-start gap-4 lg:items-center"><Link href="/demo" className={primaryLink}>Try the interactive demo</Link><Link href="/features" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-text-secondary hover:text-text-primary">View Product Status<CornerDownRight aria-hidden="true" className="h-4 w-4" /></Link></div>
         </div>
       </section>
+      <section aria-labelledby="engineering-heading" className="border-t border-border py-16 sm:py-20">
+        <div className={cn(pageWidth, 'grid gap-10 lg:grid-cols-2')}>
+          <div><p className={eyebrow}>Inside ATHLIX</p><h2 id="engineering-heading" className="mt-4 font-display text-3xl font-bold">Understand the system.<br />Inspect the evidence.</h2><p className="mt-5 leading-relaxed text-text-secondary">Next.js connects athletes and clubs to an Express API. Firebase verifies identity; MongoDB stores authorized records. Consented video goes through the authenticated proxy to a private FastAPI / MediaPipe worker, with bounded processing and temporary-media deletion.</p><div className="mt-6 flex flex-wrap gap-5"><Link href="/showcase" className="min-h-11 py-2 font-semibold underline underline-offset-4">Technical architecture</Link><a href="https://github.com/pratikcoder01/Athlix" className="min-h-11 py-2 font-semibold underline underline-offset-4">GitHub repository</a></div></div>
+          <div className="rounded-xl border border-border bg-surface p-6 sm:p-8"><h3 className="text-xl font-bold">Measured engineering, dated honestly.</h3><p className="mt-4 leading-relaxed text-text-secondary">Baseline <code>6e31fb2</code> on 29 November 2026 passed 561 JavaScript and 37 Python tests, plus controlled accessibility, database, video-runtime and hydration checks.</p><p className="mt-4 text-sm text-text-secondary">These are software verification results, not human-video accuracy or customer-outcome measurements. New competition changes have their own checks.</p><a href="https://github.com/pratikcoder01/Athlix/actions/runs/46261670382" className="mt-5 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Inspect the baseline CI evidence</a></div>
+        </div>
+      </section>
     </main>
     <Footer />
   </div>;
