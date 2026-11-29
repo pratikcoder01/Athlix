@@ -4,5 +4,6 @@
 - Added isolated public judge demo, technical showcase and requested homepage positioning.
 - Reused pure production tournament policy. Preserved authentication, CV transport, contributor history and payment-disabled behavior.
 - Owner reports organizer approval and clip permission available; actual reference and clip awaited.
+- 2026-11-29: added the owner's full submission abstract verbatim and aligned the proposed project title; retained the separate short Learnix description.
 
 These dates describe this increment only, not eligibility or the permitted competition period.

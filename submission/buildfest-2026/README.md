@@ -4,6 +4,8 @@ Deadline: 18 December 2026, 20:00 IST, confirmed in the organizer listing; see [
 
 ## Abstract / problem / solution
 
+The [full submission abstract](ABSTRACT.md) preserves the owner's supplied wording. The shorter Learnix description remains in [submission fields](SUBMISSION_FIELDS.md).
+
 ATHLIX explores a connected karate-club workflow: explainable movement observations, private athlete practice, attendance and local tournament progression. Fragmented club operations and coaching usefulness are hypotheses requiring real interviews/evaluation. The public demo turns those workflows into a three-minute interactive story with no privileged production access.
 
 ## Architecture and implementation

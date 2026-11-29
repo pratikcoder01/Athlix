@@ -11,7 +11,7 @@ eligibility claim. No entry or third-party publication was made by this work.
 
 ## Proposed title
 
-ATHLIX — Explainable Karate Training and Club Operations
+ATHLIX — Computer Vision-Assisted Athlete Development and Tournament Management
 
 ## Short description (under Learnix's 60-word limit)
 
@@ -25,5 +25,5 @@ ATHLIX is a karate-first prototype combining explainable movement observations w
 - Public demo: supply the verified production `/demo` URL only after approved release. The branch preview may require Vercel SSO.
 - Learnix project URL: not yet created; copy the actual published link rather than substituting the internal `/showcase` page.
 
-The README contains the longer abstract, pitch and judge Q&A. Keep attribution,
+The [full abstract](ABSTRACT.md) contains the owner's supplied wording; the README contains the pitch and judge Q&A. Keep attribution,
 synthetic-data labels and measured-evidence limitations in the actual entry.
