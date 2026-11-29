@@ -15,6 +15,7 @@ import Footer from '../../components/shared/Footer';
 import { GlassCard } from '../../components/shared/GlassCard';
 import { AnimatedBadge } from '../../components/shared/AnimatedBadge';
 import { VideoOverlay } from '../../components/kata/VideoOverlay';
+import FrameInspector from '../../components/kata/FrameInspector';
 import { WebcamRecorder } from '../../components/kata/WebcamRecorder';
 
 import {
@@ -288,8 +289,8 @@ export default function KataAnalyzerPage() {
           time: f.timestamp,
           Speed: peakSpeed,
           Sway: f.metrics?.balance_sway || 0,
-          LKnee: f.metrics?.angles?.left_knee || 180,
-          RKnee: f.metrics?.angles?.right_knee || 180
+          LKnee: f.metrics?.angles?.left_knee ?? null,
+          RKnee: f.metrics?.angles?.right_knee ?? null
         };
       });
   };
@@ -550,6 +551,7 @@ export default function KataAnalyzerPage() {
                   />
                 </div>
 
+                <FrameInspector frames={result.frames} currentTime={currentTime} />
                 {/* Video controls */}
                 <div className="p-4 border-t border-border bg-surface/30">
                   <div className="flex flex-col gap-3">
@@ -561,6 +563,7 @@ export default function KataAnalyzerPage() {
                       </span>
                       <input
                         type="range"
+                        aria-label="Video timestamp in seconds"
                         min={0}
                         max={result.duration || 1}
                         step={0.01}
@@ -589,6 +592,7 @@ export default function KataAnalyzerPage() {
                         </button>
                         <button
                           onClick={togglePlayback}
+                          aria-label={isPlaying ? 'Pause video' : 'Play video'}
                           className="p-2 bg-accent text-accent-ink rounded-md hover:bg-accent-hover transition-colors"
                         >
                           {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -630,6 +634,7 @@ export default function KataAnalyzerPage() {
                           <button
                             key={rate}
                             onClick={() => changeSpeed(rate)}
+                            aria-pressed={playbackRate === rate}
                             className={`px-2 py-1 rounded font-bold transition-all ${
                               playbackRate === rate ? 'bg-background text-accent shadow-sm' : 'text-text-secondary hover:text-text-primary'
                             }`}

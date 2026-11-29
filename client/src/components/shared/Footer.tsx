@@ -14,6 +14,8 @@ const footerLinks = {
     { label: 'Features', href: '/features' },
     { label: 'Pricing', href: '/pricing' },
     { label: 'Blog', href: '/blog' },
+    { label: 'Interactive demo', href: '/demo' },
+    { label: 'Technical showcase', href: '/showcase' },
   ],
   Legal: [
     { label: 'Privacy status', href: '/privacy' },
