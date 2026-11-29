@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { Lock, ChevronRight, ArrowLeft } from 'lucide-react';
 import MagneticButton from '../../../components/shared/MagneticButton';
 import SpotlightCard from '../../../components/shared/SpotlightCard';
+import BrandLogo from '../../../components/shared/BrandLogo';
 
 const resetPasswordSchema = z.object({
   password: z.string().min(6, 'Password must be at least 6 characters long'),
@@ -68,6 +69,7 @@ export default function ResetPasswordPage() {
       <div className="absolute inset-0 mat-grid opacity-20 pointer-events-none" />
 
       <div className="w-full max-w-md relative z-10">
+        <div className="mb-6"><BrandLogo size="lg" homeLink priority /></div>
         <div className="mb-6 flex justify-between items-center font-mono text-[10px] font-bold">
           <Link href="/login" className="text-text-secondary hover:text-primary transition-colors flex items-center gap-1.5 uppercase">
             <ArrowLeft className="h-4 w-4" /> BACK TO LOGIN

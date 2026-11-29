@@ -6,9 +6,10 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, ArrowLeft, CheckCircle2, AlertCircle, Sparkles, Send } from 'lucide-react';
+import { Mail, ArrowLeft, CheckCircle2, AlertCircle, Send } from 'lucide-react';
 import { sendPasswordResetEmail } from 'firebase/auth';
 import { auth } from '../../../lib/firebase';
+import BrandLogo from '../../../components/shared/BrandLogo';
 
 const forgotPasswordSchema = z.object({
   email: z.string().email('Enter a valid email address'),
@@ -70,12 +71,7 @@ export default function ForgotPasswordPage() {
       >
         {/* Logo */}
         <motion.div variants={fadeIn} className="flex items-center gap-2 mb-10">
-          <Link href="/" className="inline-flex items-center gap-2">
-            <div className="w-9 h-9 rounded-md border border-border bg-background flex items-center justify-center">
-              <Sparkles className="w-4.5 h-4.5 text-text-primary" />
-            </div>
-            <span className="text-xl font-extrabold font-display text-text-primary">Athlix</span>
-          </Link>
+          <BrandLogo size="lg" homeLink priority />
         </motion.div>
 
         <AnimatePresence mode="wait">

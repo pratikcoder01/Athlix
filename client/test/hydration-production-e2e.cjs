@@ -28,7 +28,7 @@ let browser;
     if (!buildRoot) return route.fallback();
     let root = clientRoot, relative;
     if (url.pathname.startsWith('/_next/static/')) { root = buildRoot; relative = decodeURIComponent(url.pathname.slice('/_next/'.length)); }
-    else if (url.pathname === '/_next/image') relative = path.join('public', url.searchParams.get('url') || '/logo.png');
+    else if (url.pathname === '/_next/image') relative = path.join('public', url.searchParams.get('url') || '/branding/brand-logo-512.png');
     else if (route.request().resourceType() === 'document') { root = buildRoot; relative = path.join('server/app', url.pathname === '/' ? 'index.html' : url.pathname.slice(1) + '.html'); }
     else if (url.searchParams.has('_rsc')) { root = buildRoot; relative = path.join('server/app', url.pathname === '/' ? 'index.rsc' : url.pathname.slice(1) + '.rsc'); }
     else relative = path.join('public', decodeURIComponent(url.pathname));

@@ -8,12 +8,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion } from 'framer-motion';
 import {
-  User, Lock, Mail, ChevronRight, AlertCircle, Shield, Zap, Award, Trophy, Sparkles, Eye, EyeOff
+  User, Lock, Mail, ChevronRight, AlertCircle, Shield, Zap, Award, Trophy, Eye, EyeOff
 } from 'lucide-react';
 import { createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup, signInAnonymously } from 'firebase/auth';
 import { auth } from '../../../lib/firebase';
 import { useAuthStore } from '../../../store/authStore';
 import { withSessionLock } from '../../../lib/authSession';
+import BrandLogo from '../../../components/shared/BrandLogo';
 
 
 const signupSchema = z.object({
@@ -132,12 +133,7 @@ export default function SignupPage() {
           className="relative z-10 max-w-sm w-full"
         >
           <motion.div variants={fadeIn} className="mb-10">
-            <Link href="/" className="inline-flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-md border border-border bg-background flex items-center justify-center">
-                <Sparkles className="w-5 h-5 text-text-primary" />
-              </div>
-              <span className="text-2xl font-extrabold font-display tracking-tight text-text-primary">Athlix</span>
-            </Link>
+            <BrandLogo size="lg" homeLink priority />
           </motion.div>
 
           <motion.blockquote
@@ -181,11 +177,8 @@ export default function SignupPage() {
           className="w-full max-w-md"
         >
           {/* Mobile logo */}
-          <motion.div variants={fadeIn} className="flex lg:hidden items-center gap-2 mb-8">
-            <div className="w-8 h-8 rounded-lg border border-border bg-background flex items-center justify-center">
-              <Sparkles className="w-4 h-4 text-text-primary" />
-            </div>
-            <span className="text-xl font-extrabold font-display text-text-primary">Athlix</span>
+          <motion.div variants={fadeIn} className="mb-8 flex lg:hidden">
+            <BrandLogo size="lg" homeLink priority />
           </motion.div>
 
           <motion.div variants={fadeIn} className="mb-7">
