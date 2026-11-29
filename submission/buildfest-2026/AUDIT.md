@@ -25,8 +25,8 @@ attribution, commits or development dates were rewritten.
 ## Competition and evaluation
 
 Owner reports both organizer approval and permissioned footage are available.
-The actual reference and clip/path are awaited. No external rules/deadline page
-was supplied; the stated deadline is owner-provided. A submission eligibility
+The actual reference and clip/path are awaited. The organizer listing was found
+and checked; sources and the required two-platform process are in SUBMISSION_FIELDS.md. A submission eligibility
 claim must be tied to the organizer's actual approval and permitted period.
 No human-labeled benchmark, customer interview outcomes, demo recording or
 measured Lighthouse result has been supplied or fabricated.

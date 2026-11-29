@@ -1,6 +1,6 @@
 # ATHLIX — BUILDFEST 2026 working submission
 
-Deadline supplied by owner: 18 December 2026, 20:00 IST. Increment began 29 November 2026 from existing main `6e31fb2`. Existing history and attribution remain intact. Owner reports organizer approval and permissioned footage are available; the approval reference and actual clip are awaited. This package does not independently certify eligibility or organizer rules.
+Deadline: 18 December 2026, 20:00 IST, confirmed in the organizer listing; see [submission fields and sources](SUBMISSION_FIELDS.md). Increment began 29 November 2026 from existing main `6e31fb2`. Existing history and attribution remain intact. Owner reports organizer approval and permissioned footage are available; the approval reference and actual clip are awaited. This package does not certify eligibility of the pre-existing project.
 
 ## Abstract / problem / solution
 
