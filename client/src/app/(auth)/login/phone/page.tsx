@@ -15,6 +15,7 @@ import { useAuthStore } from '../../../../store/authStore';
 import { withSessionLock } from '../../../../lib/authSession';
 import MagneticButton from '../../../../components/shared/MagneticButton';
 import SpotlightCard from '../../../../components/shared/SpotlightCard';
+import BrandLogo from '../../../../components/shared/BrandLogo';
 
 
 type Step = 'phone' | 'otp';
@@ -245,6 +246,7 @@ export default function PhoneLoginPage() {
       <div ref={recaptchaContainerRef} id="recaptcha-container" />
 
       <div className="w-full max-w-md relative z-10">
+        <div className="mb-6"><BrandLogo size="lg" homeLink priority /></div>
 
         {/* Header nav */}
         <div className="mb-6 flex justify-between items-center font-mono text-[10px] font-bold">

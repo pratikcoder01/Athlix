@@ -98,7 +98,7 @@ function pageFixture(options = {}) {
     require: name => {
       if (name === 'react') return { ...React, ...hooks };
       if (name === 'next/navigation') return { useRouter: () => ({ push: target => calls.push.push(target) }) };
-      if (name === 'next/link' || name.endsWith('/MagneticButton') || name.endsWith('/SpotlightCard')) return stub;
+      if (name === 'next/link' || name.endsWith('/MagneticButton') || name.endsWith('/SpotlightCard') || name.endsWith('/BrandLogo')) return stub;
       if (name === 'lucide-react') return { ArrowLeft: stub, Smartphone: stub, ChevronRight: stub, AlertCircle: stub };
       if (name.endsWith('/lib/firebase')) return { auth: {} };
       if (name.endsWith('/lib/authSession')) return { withSessionLock: async run => { calls.locks++; return options.lock ? options.lock(run) : run(); } };

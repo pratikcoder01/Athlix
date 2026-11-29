@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
+import BrandLogo from './BrandLogo';
 
 const footerLinks = {
   Platform: [
@@ -26,7 +27,7 @@ export const Footer = () => (
     <div className="mx-auto w-full max-w-7xl px-4 pb-7 pt-14 sm:px-6 lg:px-8">
       <div className="grid gap-x-10 gap-y-10 pb-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <Link href="/" className="font-display text-xl font-extrabold tracking-[0.06em] text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">ATHLIX<span aria-hidden="true" className="ml-1 text-text-tertiary">/</span></Link>
+          <BrandLogo homeLink />
           <p className="mt-5 max-w-[28ch] text-sm leading-relaxed text-text-secondary">A focused development project for combat-sports clubs, local events and experimental 2D kata feedback.</p>
           <Link href="/contact" className="mt-5 inline-flex items-center gap-1 text-sm text-text-secondary underline decoration-border-strong underline-offset-4 transition-colors hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">Contact the project<ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" /></Link>
         </div>

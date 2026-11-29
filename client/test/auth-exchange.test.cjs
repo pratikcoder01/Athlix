@@ -48,7 +48,7 @@ function authPage(kind, options = {}) {
     },
     require: name => {
       if (name === 'react') return { ...React, useState: initial => [initial, value => calls.errors.push(value)] };
-      if (name === 'next/link') return stub;
+      if (name === 'next/link' || name.endsWith('/BrandLogo')) return stub;
       if (name === 'next/navigation') return { useRouter: () => ({ push: target => { assert.equal(held, true); calls.push.push(target); } }) };
       if (name === 'react-hook-form') return { useForm: () => ({ register: () => ({}), handleSubmit: callback => callback, formState: { errors: {}, isSubmitting: false } }) };
       if (name === '@hookform/resolvers/zod') return { zodResolver: () => stub };

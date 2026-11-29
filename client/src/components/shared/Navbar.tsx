@@ -12,6 +12,7 @@ import { useThemeStore } from '../../store/themeStore';
 import { useAuthStore } from '../../store/authStore';
 import { useSocket } from '../../context/SocketContext';
 import { cn } from '../../lib/utils';
+import BrandLogo from './BrandLogo';
 
 const links = [
   { name: 'Coaches', href: '/coaches' },
@@ -79,7 +80,7 @@ export const Navbar: React.FC<{ announcement?: boolean }> = ({ announcement = fa
       </div>}
       <nav aria-label="Main navigation" className="h-16 border-b border-border bg-background/85 backdrop-blur-md">
         <div className="mx-auto flex h-full w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-8">
-          <Link href="/" aria-label="ATHLIX home" className={cn('w-fit font-display text-xl font-extrabold tracking-[0.06em] text-text-primary', focus)}>ATHLIX<span aria-hidden="true" className="ml-1 text-text-tertiary">/</span></Link>
+          <BrandLogo homeLink priority className="[--brand-icon-size:2rem] [--brand-name-size:1.125rem] lg:[--brand-icon-size:2.5rem] lg:[--brand-name-size:1.25rem]" />
           <div className="hidden h-full items-center gap-7 lg:flex">
             {links.map(link => <Link key={link.href} href={link.href} aria-current={pathname === link.href ? 'page' : undefined} className={cn('inline-flex h-full items-center border-b-2 text-[13px] font-medium transition-colors', pathname === link.href ? 'border-accent text-text-primary' : 'border-transparent text-text-secondary hover:text-text-primary', focus)}>{link.name}</Link>)}
           </div>
@@ -112,7 +113,7 @@ export const Navbar: React.FC<{ announcement?: boolean }> = ({ announcement = fa
           transition={{ duration: reduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
           className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none border-0 bg-transparent p-0 text-text-primary backdrop:bg-black/60">
           <aside className="ml-auto flex h-full w-full max-w-sm flex-col overflow-y-auto border-l border-border-strong bg-background p-6">
-          <div className="mb-7 flex items-center justify-between border-b border-border pb-5"><span className="font-mono text-xs uppercase tracking-[0.14em] text-text-secondary">Navigation</span><button type="button" onClick={closeMenu} aria-label="Close menu" className={iconButton}><X aria-hidden="true" className="h-5 w-5" /></button></div>
+          <div className="mb-7 flex items-center justify-between gap-4 border-b border-border pb-5"><BrandLogo /><button type="button" onClick={closeMenu} aria-label="Close menu" className={iconButton}><X aria-hidden="true" className="h-5 w-5" /></button></div>
           <div className="mb-8 flex flex-col">{links.map(link => <Link key={link.href} href={link.href} onClick={closeMenu} aria-current={pathname === link.href ? 'page' : undefined} className={cn('border-b border-border py-4 font-display text-xl font-semibold', pathname === link.href ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary', focus)}>{link.name}</Link>)}</div>
           <div className="mt-auto flex flex-col gap-1">
             {logoutError && <p role="alert" className="rounded-md border border-danger/40 px-3 py-3 text-sm text-danger">{logoutError}</p>}
