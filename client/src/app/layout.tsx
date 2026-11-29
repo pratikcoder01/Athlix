@@ -33,14 +33,29 @@ const displayFont = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://athlix-client.vercel.app'),
+  applicationName: 'ATHLIX',
   title: 'ATHLIX | Combat Sports Development Pilot',
   description: 'A development project for combat-sports clubs, local tournaments, and experimental 2D kata feedback. Review product status and pilot limits.',
+  icons: {
+    icon: [{ url: '/branding/brand-logo.svg', type: 'image/svg+xml', sizes: 'any' }],
+    shortcut: '/branding/favicon.ico',
+    apple: [{ url: '/branding/apple-touch-icon.png', type: 'image/png', sizes: '180x180' }],
+  },
   openGraph: {
     type: 'website',
     locale: 'en_US',
     url: 'https://athlix-client.vercel.app',
+    siteName: 'ATHLIX',
     title: 'ATHLIX | Combat Sports Development Pilot',
     description: 'A development project for combat-sports clubs, local tournaments, and experimental 2D kata feedback. Review product status and pilot limits.',
+    images: [{ url: '/branding/og-image.png', width: 1200, height: 630, alt: 'ATHLIX official logo and wordmark' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'ATHLIX | Combat Sports Development Pilot',
+    description: 'A development project for combat-sports clubs, local tournaments, and experimental 2D kata feedback. Review product status and pilot limits.',
+    images: [{ url: '/branding/og-image.png', width: 1200, height: 630, alt: 'ATHLIX official logo and wordmark' }],
   },
 };
 
