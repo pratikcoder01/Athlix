@@ -46,7 +46,7 @@ export const academyAttendanceSchema = z.object({ memberId: directoryObjectId,
   status: z.enum(['present', 'absent', 'excused']),
 }).strict();
 
-export const academyOwnedFilter = (id: string, user: { _id: unknown; role: string }) => ({
+export const academyOwnedFilter = (id: string, user: { _id: import('mongoose').Types.ObjectId | string; role: string }) => ({
   _id: id, ...(user.role === 'admin' ? {} : { ownerId: user._id }),
 });
 export const academyVersionFilter = (version: number) => version === 0

@@ -22,6 +22,7 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv/
+client/public/vision/runtime/
 playwright-report/
 test-results/
 

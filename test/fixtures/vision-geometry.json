@@ -1,0 +1,13 @@
+{
+  "description": "Deterministic software fixtures, not human validation or live camera data",
+  "cases": [
+    {"name":"right angle","a":[1,0,0],"b":[0,0,0],"c":[0,1,0],"degrees":90},
+    {"name":"straight","a":[1,0,0],"b":[0,0,0],"c":[-1,0,0],"degrees":180},
+    {"name":"translated scaled","a":[5,2,3],"b":[1,2,3],"c":[1,6,3],"degrees":90},
+    {"name":"three dimensional","a":[0,0,2],"b":[0,0,0],"c":[0,2,0],"degrees":90},
+    {"name":"small valid limbs","a":[0.00001,0,0],"b":[0,0,0],"c":[0,0.00001,0],"degrees":90},
+    {"name":"collapsed","a":[0,0,0],"b":[0,0,0],"c":[1,0,0],"degrees":null},
+    {"name":"uncertain tiny limb","a":[0.0000000001,0,0],"b":[0,0,0],"c":[1,0,0],"degrees":null},
+    {"name":"malformed","a":[1,0],"b":[0,0,0],"c":[0,1,0],"degrees":null}
+  ]
+}

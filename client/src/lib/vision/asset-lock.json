@@ -1,0 +1,37 @@
+{
+  "sdkVersion": "0.10.32",
+  "license": "Apache-2.0",
+  "model": {
+    "name": "MediaPipe Pose Landmarker Heavy",
+    "version": "float16/1",
+    "url": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task",
+    "sha256": "64437af838a65d18e5ba7a0d39b465540069bc8aae8308de3e318aad31fcbc7b",
+    "bytes": 30664242,
+    "source": "https://github.com/google-ai-edge/mediapipe-samples-web/blob/main/src/tasks/pose-landmarker.ts",
+    "modelCard": "https://developers.google.com/static/ml-kit/images/vision/pose-detection/pose_model_card.pdf",
+    "licenseAsStatedInModelCard": "Apache-2.0",
+    "qualification": "Pinned upstream asset for reproducible runtime tests; no ATHLIX accuracy or domain-validity claim. Operator release and legal approval remain separate."
+  },
+  "files": {
+    "vision_bundle.cjs": {
+      "sha256": "43c65a77825c5d5af7456d4781a64cd15cb3e53f479ff1f923c12b5adecf2b44",
+      "bytes": 137315
+    },
+    "wasm/vision_wasm_internal.js": {
+      "sha256": "6f6b86509cf9e163ea1cfec7edc8cf53732699c04781e4c21c557c1ba402310e",
+      "bytes": 204816
+    },
+    "wasm/vision_wasm_internal.wasm": {
+      "sha256": "cb3ec20026a9aecc2a81a93c25630ceb5389297ddb7a5f0bd61dd09cde606b9b",
+      "bytes": 11453626
+    },
+    "wasm/vision_wasm_nosimd_internal.js": {
+      "sha256": "9f8fc960e363f0fb2f42f7937b97ae9cf9a5630490f71031fa90caa9bb121938",
+      "bytes": 204669
+    },
+    "wasm/vision_wasm_nosimd_internal.wasm": {
+      "sha256": "924274fcd5ac8985f6570a8573e7971b7bd2d580ba1b8f3beb0ba8f95db6347c",
+      "bytes": 10647962
+    }
+  }
+}

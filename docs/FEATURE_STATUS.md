@@ -1,5 +1,13 @@
 # Product feature status
 
+Vision 2.0 source work (17 December 2026) is described in
+[the live analysis guide](REALTIME_KATA.md) and [its audit](REALTIME_KATA_AUDIT.md).
+It adds local browser free-practice observations; reviewed kata guidance and
+trained recognition remain unavailable. This feature has not been released to
+production. Historical zero-audit statements below describe their dated runs;
+the current audit and remaining development-only advisories are recorded in the
+new audit document.
+
 Updated 2026-11-28 for source and hosted evidence. The implementation column
 describes code behavior and its regression/fixture coverage; it does **not** mean
 the feature was deployed or accepted against live services. Latest aggregate

@@ -1,9 +1,20 @@
 import math
+import json
+from pathlib import Path
 import unittest
 from cv.geometry import calculate_angle_3d
 
 
 class GeometryTests(unittest.TestCase):
+    def test_shared_browser_geometry_contract(self):
+        path = Path(__file__).resolve().parents[2] / 'test' / 'fixtures' / 'vision-geometry.json'
+        for case in json.loads(path.read_text(encoding='utf-8'))['cases']:
+            with self.subTest(case=case['name']):
+                if case['degrees'] is None:
+                    with self.assertRaises(ValueError):
+                        calculate_angle_3d(case['a'], case['b'], case['c'])
+                else:
+                    self.assertAlmostEqual(calculate_angle_3d(case['a'], case['b'], case['c']), case['degrees'])
     def test_known_angles(self):
         for point, expected in [([1, 0, 0], 0), ([0, 1, 0], 90), ([-1, 0, 0], 180)]:
             self.assertAlmostEqual(calculate_angle_3d([1, 0, 0], [0, 0, 0], point), expected)

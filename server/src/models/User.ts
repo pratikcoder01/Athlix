@@ -1,8 +1,8 @@
-import { Schema, model, Document } from 'mongoose';
+import { Schema, model, Document, Types } from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { IUser } from '../types';
 
-export interface IUserDocument extends IUser, Document {
+export interface IUserDocument extends IUser, Document<Types.ObjectId> {
   matchPassword(enteredPassword: string): Promise<boolean>;
 }
 
@@ -68,17 +68,12 @@ const UserSchema = new Schema<IUserDocument>(
 );
 
 // Hash password before saving — only if a plaintext password is present
-UserSchema.pre<IUserDocument>('save', async function (next) {
+UserSchema.pre<IUserDocument>('save', async function () {
   if (!this.password || !this.isModified('password')) {
-    return next();
+    return;
   }
-  try {
-    const salt = await bcrypt.genSalt(10);
-    this.password = await bcrypt.hash(this.password, salt);
-    next();
-  } catch (error: any) {
-    next(error);
-  }
+  const salt = await bcrypt.genSalt(10);
+  this.password = await bcrypt.hash(this.password, salt);
 });
 
 // Compare password — safe to call even on Firebase-only users (returns false)

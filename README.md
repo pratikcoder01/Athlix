@@ -1,6 +1,11 @@
 # ATHLIX 🥋
 > A development project for combat-sports clubs, local events, and experimental 2D kata feedback.
 
+Vision 2.0 adds opt-in on-device live free practice alongside the existing upload
+analyzer. See the [live analysis guide](docs/REALTIME_KATA.md) and
+[implementation audit](docs/REALTIME_KATA_AUDIT.md). Guided kata and trained
+recognition remain unavailable pending reviewed references and human evaluation.
+
 ATHLIX combines a Next.js client, Express/MongoDB API, authenticated realtime channels, and a Python pose-analysis service. It is **not yet production-ready**. Some screens contain sample content, several workflows remain incomplete, and configured infrastructure is required to exercise real account and event flows. Paid checkout, subscriptions, and settlement reporting are not implemented.
 
 The proposed first pilot is karate academies and local tournament organizers; demand and geography remain hypotheses. Review the [product audit](docs/PRODUCT_AUDIT.md), [roadmap](docs/ROADMAP.md), and [investor-readiness disclosure](docs/pitch/INVESTOR_READINESS.md) before presenting the build. No user counts, customer reviews, partnerships, security certifications, revenue, or independently measured model accuracy are claimed.
