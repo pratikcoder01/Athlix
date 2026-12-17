@@ -148,6 +148,8 @@ class Inference {
           this.frames++ === 0 ? 15000 : 5000,
         );
         this.worker!.onmessage = ({ data }) => {
+          if (data.timestamp !== undefined && data.timestamp !== timestamp)
+            return;
           this.clear(timer);
           this.rejectPending = null;
           if (data.type === "pose") resolve(data);
@@ -195,6 +197,7 @@ export class CameraController {
   private busy = false;
   private last = -Infinity;
   private paused = false;
+  private cycle = 0;
   constructor(
     private video: HTMLVideoElement,
     private onPose: (result: PoseResult) => void,
@@ -259,17 +262,19 @@ export class CameraController {
         return;
       this.last = now;
       this.busy = true;
+      const cycle = this.cycle;
       void this.inference!.infer(this.video, now)
         .then((result) => {
           if (
             epoch === this.epoch &&
+            cycle === this.cycle &&
             !this.paused &&
             performance.now() - result.timestamp <= 500
           )
             this.onPose(result);
         })
         .catch(() => {
-          if (epoch === this.epoch) {
+          if (epoch === this.epoch && cycle === this.cycle) {
             this.stop();
             this.onError(
               "Pose inference failed. Check browser support and restart the camera.",
@@ -285,6 +290,7 @@ export class CameraController {
     else this.timer = window.setTimeout(tick, 66);
   }
   pause() {
+    this.cycle++;
     this.paused = true;
     this.stream?.getTracks().forEach((t) => (t.enabled = false));
     if (this.callback !== null)

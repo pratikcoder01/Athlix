@@ -201,6 +201,32 @@ test("late camera permission resolution after unmount stops the new stream", asy
   assert.equal(stream.getTracks()[0].readyState, "ended");
   assert.equal(b.workers.length, 0);
 });
+test("a pre-pause inference is discarded even after a quick resume", async () => {
+  const b = boundary();
+  await b.controller.start();
+  b.tick(100);
+  await flush();
+  b.controller.pause();
+  b.controller.resume();
+  b.workers[0].reply();
+  await flush();
+  assert.equal(b.poses.length, 0);
+  b.tick(200);
+  await flush();
+  b.workers[0].onmessage({
+    data: { type: "pose", timestamp: 100, latency: 1, landmarks: [] },
+  });
+  assert.equal(b.poses.length, 0);
+  assert.equal(
+    b.timers.size,
+    1,
+    "an unmatched worker reply cannot settle the current inference",
+  );
+  b.workers[0].reply();
+  await flush();
+  assert.equal(b.poses.length, 1);
+  b.controller.stop();
+});
 test("stop/restart closes previous stream and slow stale result is never drawn", async () => {
   const b = boundary();
   await b.controller.start();

@@ -89,7 +89,7 @@ Firebase 8 passed, Python 40 passed. Baseline logs also contain Node punycode an
 legacy url.parse deprecation warnings. Those historical green checks do not
 qualify the new source.
 
-New local checks have passed: client 90 tests; backend 429 passed/9 skipped without
+New local checks have passed: client 91 tests; backend 429 passed/9 skipped without
 its isolated Mongo/Firebase services, including a real Mongoose password-middleware
 test; Python 45 tests in the existing constrained virtual environment; lint and
 both type checks. The browser test runs the actual pinned worker, WASM and model

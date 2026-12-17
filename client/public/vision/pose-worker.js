@@ -95,6 +95,7 @@ self.onmessage = async ({ data }) => {
       self.postMessage({
         type: "error",
         message: "Pose inference failed. Stop and restart the camera.",
+        timestamp: data.timestamp,
       });
     } finally {
       image.close();

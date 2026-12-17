@@ -319,6 +319,7 @@ export default function LiveAnalysis() {
     }
   };
   function finish() {
+    epoch.current++;
     const s = session.current;
     session.current = null;
     camera.current?.stop();
