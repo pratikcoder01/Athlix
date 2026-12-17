@@ -153,10 +153,17 @@ if (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(base).hostname))
           const fps = items.find(
             (e) => e.textContent === "Inference FPS",
           )?.nextElementSibling;
-          return fps && fps.textContent !== "Not measured";
+          const visibility = items.find(
+            (e) => e.textContent === "Visible required joints",
+          )?.nextElementSibling;
+          return (
+            fps &&
+            fps.textContent !== "Not measured" &&
+            visibility?.textContent === "0%"
+          );
         },
         {},
-        { timeout: 20000 },
+        { timeout: 60000 },
       );
     } catch (error) {
       console.log(
@@ -251,6 +258,40 @@ if (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(base).hostname))
         .locator("..")
         .innerText(),
       /CPU/,
+    );
+    await page
+      .getByRole("button", { name: "Stop camera / end session", exact: true })
+      .click();
+    // Inject compute delay into actual GPU calls, preserving all real outputs.
+    // This validates adaptive fallback without requiring a particular GPU speed.
+    await context.route("**/vision/pose-worker.js", (route) =>
+      route.fulfill({
+        contentType: "text/javascript",
+        body: workerSource.replace(
+          'let delegate = "GPU";',
+          `let delegate = "GPU"; const realCreate=PoseLandmarker.createFromOptions.bind(PoseLandmarker); PoseLandmarker.createFromOptions=async(files,options)=>{const instance=await realCreate(files,options);if(options.baseOptions.delegate==='GPU'){const detect=instance.detectForVideo.bind(instance);instance.detectForVideo=(...args)=>{const until=performance.now()+450;while(performance.now()<until){}return detect(...args);};}return instance;};`,
+        ),
+      }),
+    );
+    await page
+      .getByRole("button", { name: "Start camera", exact: true })
+      .click();
+    await page.getByText(/^ready · camera on$/).waitFor({ timeout: 120000 });
+    await page.waitForFunction(
+      () =>
+        [...document.querySelectorAll("dt")]
+          .find((e) => e.textContent === "Runtime")
+          ?.nextElementSibling?.textContent?.includes("CPU"),
+      {},
+      { timeout: 60000 },
+    );
+    assert.ok(
+      await page.evaluate(() =>
+        window.__poseMessages.every((m) => m.count === 0),
+      ),
+    );
+    console.log(
+      "PASS actual adaptive GPU-to-CPU path or unsupported-GPU CPU initialization",
     );
     await page
       .getByRole("button", { name: "Upload Analysis", exact: true })

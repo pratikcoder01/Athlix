@@ -6,6 +6,9 @@ let model = null,
   ready = false,
   last = -1,
   busy = false;
+let activeDelegate = "GPU",
+  createCpu = null,
+  slowFrames = 0;
 self.onmessage = async ({ data }) => {
   if (data.type === "init") {
     try {
@@ -37,6 +40,11 @@ self.onmessage = async ({ data }) => {
         outputSegmentationMasks: false,
       };
       let delegate = "GPU";
+      createCpu = () =>
+        PoseLandmarker.createFromOptions(files, {
+          ...options,
+          baseOptions: { ...options.baseOptions, delegate: "CPU" },
+        });
       try {
         model = await PoseLandmarker.createFromOptions(files, {
           ...options,
@@ -50,6 +58,7 @@ self.onmessage = async ({ data }) => {
         });
       }
       ready = true;
+      activeDelegate = delegate;
       self.postMessage({ type: "ready", delegate });
     } catch (error) {
       console.warn(
@@ -81,11 +90,22 @@ self.onmessage = async ({ data }) => {
     const started = performance.now();
     try {
       const result = model.detectForVideo(image, data.timestamp);
+      const latency = performance.now() - started,
+        measuredDelegate = activeDelegate;
+      slowFrames = latency > 400 ? slowFrames + 1 : 0;
+      if (activeDelegate === "GPU" && slowFrames >= 3) {
+        model.close();
+        model = null;
+        model = await createCpu();
+        activeDelegate = "CPU · adaptive fallback";
+        slowFrames = 0;
+      }
       self.postMessage({
         type: "pose",
         timestamp: data.timestamp,
         landmarks: result.landmarks[0] || [],
-        latency: performance.now() - started,
+        latency,
+        delegate: measuredDelegate,
       });
     } catch (error) {
       console.warn(

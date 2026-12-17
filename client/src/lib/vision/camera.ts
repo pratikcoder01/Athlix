@@ -4,6 +4,7 @@ export type PoseResult = {
   landmarks: Point[];
   timestamp: number;
   latency: number;
+  delegate?: string;
 };
 type Model = {
   detectForVideo: (
@@ -152,8 +153,11 @@ class Inference {
             return;
           this.clear(timer);
           this.rejectPending = null;
-          if (data.type === "pose") resolve(data);
-          else reject(Error("Tracking failed"));
+          if (data.type === "pose") {
+            if (typeof data.delegate === "string")
+              this.delegate = data.delegate;
+            resolve(data);
+          } else reject(Error("Tracking failed"));
         };
         try {
           this.worker!.postMessage({ type: "frame", image, timestamp }, [
@@ -202,6 +206,12 @@ export class CameraController {
     private video: HTMLVideoElement,
     private onPose: (result: PoseResult) => void,
     private onError: (message: string) => void,
+    private onTiming?: (timing: {
+      timestamp: number;
+      latency: number;
+      age: number;
+      delegate: string;
+    }) => void,
   ) {}
   get delegate() {
     return this.inference?.delegate ?? "not initialized";
@@ -265,13 +275,16 @@ export class CameraController {
       const cycle = this.cycle;
       void this.inference!.infer(this.video, now)
         .then((result) => {
-          if (
-            epoch === this.epoch &&
-            cycle === this.cycle &&
-            !this.paused &&
-            performance.now() - result.timestamp <= 500
-          )
-            this.onPose(result);
+          if (epoch === this.epoch && cycle === this.cycle && !this.paused) {
+            const age = performance.now() - result.timestamp;
+            this.onTiming?.({
+              timestamp: result.timestamp,
+              latency: result.latency,
+              age,
+              delegate: this.delegate,
+            });
+            if (age <= 500) this.onPose(result);
+          }
         })
         .catch(() => {
           if (epoch === this.epoch && cycle === this.cycle) {

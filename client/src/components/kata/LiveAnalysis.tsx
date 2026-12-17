@@ -25,6 +25,7 @@ type Report = {
   validObservedMs: number;
   trackingCoverage: number;
   sampleCount: number;
+  inferenceCount: number;
   meanInferenceMs: number | null;
   inferenceFps: number;
   metricVersion: string;
@@ -48,6 +49,7 @@ type Session = {
   samples: number;
   validSamples: number;
   latency: number;
+  inferences: number;
   events: Event[];
   features: { timestamp: number; features: number[] }[];
   owner: string | null;
@@ -81,7 +83,7 @@ export default function LiveAnalysis() {
     lastAspect = useRef(0),
     frameTimes = useRef<number[]>([]),
     previousReportOwner = useRef<string | null>(null);
-  const handler = useRef<(m: Metrics, latency: number) => void>(() => {}),
+  const handler = useRef<(m: Metrics) => void>(() => {}),
     finishRef = useRef<() => void>(() => {}),
     draftFeatures = useRef<Session["features"]>([]);
   const [status, setStatus] = useState<
@@ -93,6 +95,7 @@ export default function LiveAnalysis() {
     [latency, setLatency] = useState<number | null>(null),
     [delegate, setDelegate] = useState("not initialized"),
     [fps, setFps] = useState(0),
+    [trackingDelayed, setTrackingDelayed] = useState(false),
     [report, setReport] = useState<Report | null>(null);
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]),
     [device, setDevice] = useState(""),
@@ -149,6 +152,7 @@ export default function LiveAnalysis() {
     setElapsed(0);
     setLatency(null);
     setFps(0);
+    setTrackingDelayed(false);
     setDraftState("");
     return invalidate;
   }, [account?.id, account?.role]);
@@ -259,20 +263,9 @@ export default function LiveAnalysis() {
     }
   }, [metrics, mirror, skeleton]);
 
-  handler.current = (m, ms) => {
+  handler.current = (m) => {
     lastPaint.current = performance.now();
-    frameTimes.current = [
-      ...frameTimes.current.filter((t) => m.timestamp - t < 1000),
-      m.timestamp,
-    ];
-    setFps(
-      frameTimes.current.length > 1
-        ? ((frameTimes.current.length - 1) * 1000) /
-            (m.timestamp - frameTimes.current[0])
-        : 0,
-    );
     setMetrics(m);
-    setLatency(ms);
     const item = queue.current.update(m);
     if (item) {
       setFeedback((history) => [...history.slice(-39), item]);
@@ -297,7 +290,6 @@ export default function LiveAnalysis() {
     s.lastValid = valid;
     s.samples++;
     if (valid) s.validSamples++;
-    s.latency += ms;
     if (m.event && s.events.length < 120)
       s.events.push({
         ...m.event,
@@ -326,6 +318,7 @@ export default function LiveAnalysis() {
     setMetrics(null);
     setLatency(null);
     setFps(0);
+    setTrackingDelayed(false);
     lastPaint.current = 0;
     window.speechSynthesis?.cancel();
     if (s) {
@@ -339,10 +332,11 @@ export default function LiveAnalysis() {
         endedAt: new Date().toISOString(),
         durationMs: duration,
         validObservedMs: s.validMs,
-        trackingCoverage: s.samples ? s.validSamples / s.samples : 0,
+        trackingCoverage: s.inferences ? s.validSamples / s.inferences : 0,
         sampleCount: s.samples,
-        meanInferenceMs: s.samples ? s.latency / s.samples : null,
-        inferenceFps: duration ? (s.samples * 1000) / duration : 0,
+        inferenceCount: s.inferences,
+        meanInferenceMs: s.inferences ? s.latency / s.inferences : null,
+        inferenceFps: duration ? (s.inferences * 1000) / duration : 0,
         metricVersion: METRIC_VERSION,
         modelVersion: `${assets.sdkVersion} / ${assets.model.version}`,
         events: s.events,
@@ -380,11 +374,13 @@ export default function LiveAnalysis() {
     setElapsed(0);
     setLatency(null);
     setFps(0);
+    setTrackingDelayed(false);
     if (!video.current) return;
     const controller = new CameraController(
       video.current,
       (result) => {
         if (version !== epoch.current) return;
+        if (session.current && result.timestamp < session.current.start) return;
         const aspect = video.current!.videoWidth / video.current!.videoHeight;
         if (
           lastAspect.current &&
@@ -401,13 +397,34 @@ export default function LiveAnalysis() {
           result.timestamp,
           aspect,
         );
-        if (m) handler.current(m, result.latency);
+        if (m) handler.current(m);
       },
       (error) => {
         if (version === epoch.current) {
           finishRef.current();
           setStatus("error");
           setMessage(error);
+        }
+      },
+      (timing) => {
+        if (version !== epoch.current) return;
+        setLatency(timing.latency);
+        setDelegate(timing.delegate);
+        setTrackingDelayed(timing.age > 500);
+        frameTimes.current = [
+          ...frameTimes.current.filter((t) => timing.timestamp - t < 1000),
+          timing.timestamp,
+        ];
+        setFps(
+          frameTimes.current.length > 1
+            ? ((frameTimes.current.length - 1) * 1000) /
+                (timing.timestamp - frameTimes.current[0])
+            : 0,
+        );
+        const s = session.current;
+        if (s && s.pauseStart === null && timing.timestamp >= s.start) {
+          s.inferences++;
+          s.latency += timing.latency;
         }
       },
     );
@@ -456,6 +473,7 @@ export default function LiveAnalysis() {
       samples: 0,
       validSamples: 0,
       latency: 0,
+      inferences: 0,
       events: [],
       features: [],
       owner: account?.id ?? null,
@@ -820,6 +838,13 @@ export default function LiveAnalysis() {
               </div>
             ))}
           </dl>
+          {trackingDelayed && ["ready", "active"].includes(status) && (
+            <p role="status" className="text-sm">
+              Inference is delayed on this device. Stale observations are
+              hidden; persistent slow GPU inference switches to CPU/WASM. Try
+              another device if delays continue.
+            </p>
+          )}
           {latency !== null && fps > 0 && fps < 5 && (
             <p role="status" className="text-sm">
               Measured inference throughput is low on this device. Improve

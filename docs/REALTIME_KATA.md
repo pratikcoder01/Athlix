@@ -21,6 +21,13 @@ is approximately 30 MB and downloads only when the user starts the camera.
 Assets are served from the frontend origin, not a mutable CDN. License and
 provenance are in `client/public/vision/NOTICE.md` and `APACHE-2.0.txt`.
 
+Actual inference timing remains visible even when results exceed the 500 ms
+freshness budget. Stale geometry stays hidden. Three GPU calls in succession
+over 400 ms trigger an automatic CPU/WASM switch; a persistently slow device
+continues to show a degraded-state message rather than fabricated observations.
+Session inference counts/timing include these calls, and tracking coverage uses
+all completed session inferences as its denominator.
+
 Frames never leave the device through the live module. There is no MediaRecorder,
 frame upload endpoint, camera telemetry upload, external paid AI request or
 automatic media retention in live mode. Normal application session/notification

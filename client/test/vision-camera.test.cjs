@@ -25,7 +25,8 @@ function boundary() {
     workers = [],
     streams = [],
     poses = [],
-    errors = [];
+    errors = [],
+    timings = [];
   const video = {
     srcObject: null,
     videoWidth: 640,
@@ -120,6 +121,7 @@ function boundary() {
     video,
     (p) => poses.push(p),
     (e) => errors.push(e),
+    (t) => timings.push(t),
   );
   return {
     controller,
@@ -129,6 +131,7 @@ function boundary() {
     callbacks,
     poses,
     errors,
+    timings,
     video,
     stream,
     setPending(p) {
@@ -236,6 +239,12 @@ test("stop/restart closes previous stream and slow stale result is never drawn",
   b.workers[0].reply();
   await flush();
   assert.equal(b.poses.length, 0);
+  assert.equal(
+    b.timings.length,
+    1,
+    "slow inference still reports measured telemetry",
+  );
+  assert.equal(b.timings[0].age, 900);
   await b.controller.start("second");
   assert.equal(b.streams[0].getTracks()[0].readyState, "ended");
   assert.equal(b.workers[0].terminated, true);

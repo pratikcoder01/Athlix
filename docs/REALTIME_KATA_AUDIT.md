@@ -89,7 +89,7 @@ Firebase 8 passed, Python 40 passed. Baseline logs also contain Node punycode an
 legacy url.parse deprecation warnings. Those historical green checks do not
 qualify the new source.
 
-New local checks have passed: client 91 tests; backend 429 passed/9 skipped without
+New local checks have passed: client 92 tests; backend 429 passed/9 skipped without
 its isolated Mongo/Firebase services, including a real Mongoose password-middleware
 test; Python 45 tests in the existing constrained virtual environment; lint and
 both type checks. The browser test runs the actual pinned worker, WASM and model
@@ -106,6 +106,16 @@ provisioning lifecycle runs on a fresh hosted build instead of being skipped by
 the old direct `next build` override. `predev` also provisions fresh local checkouts.
 No physical camera, human karate accuracy, iOS/Android hardware, instructor
 reference, trained recognition or production deployment acceptance is claimed.
+
+An earlier PR CI attempt exposed a real degraded-device issue: software GPU
+inference returned empty landmark results at roughly 590 ms/frame, above the
+500 ms freshness budget. The engine correctly suppressed stale geometry but
+previously suppressed its timing display as well. Timing now reports all actual
+completed calls, while stale geometry remains hidden. Three consecutive GPU
+calls over 400 ms trigger CPU/WASM reinitialization. Tests exercise actual GPU
+construction failure and real model calls with injected compute delay; results
+are never replaced. Reports distinguish fresh sample count from all inference
+calls, so tracking coverage includes discarded stale results.
 
 Current dependency advisories required a Mongoose 9.13.6 upgrade and compatible
 transitive lockfile updates. Its async save hook replaces removed next-callback
