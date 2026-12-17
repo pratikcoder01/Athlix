@@ -196,7 +196,14 @@ if (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(base).hostname))
       0,
       "No frame or session-summary network writes",
     );
-    assert.ok(await page.evaluate(()=>window.__poseMessages.length>=2&&window.__poseMessages.every(m=>m.count===0)),'Actual model produced only empty landmark results on blank frames');
+    assert.ok(
+      await page.evaluate(
+        () =>
+          window.__poseMessages.length >= 2 &&
+          window.__poseMessages.every((m) => m.count === 0),
+      ),
+      "Actual model produced only empty landmark results on blank frames",
+    );
     const runtime = await page
       .locator("dt")
       .filter({ hasText: /^Runtime$/ })
@@ -211,10 +218,40 @@ if (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(base).hostname))
         window.__cameraTracks.every((t) => t.readyState === "ended"),
       ),
     );
+    // Fault only GPU construction, leaving actual SDK/WASM CPU inference intact.
+    // No model result or landmark is replaced by this transport boundary.
+    const workerSource = await fs.readFile(
+      path.join(__dirname, "../public/vision/pose-worker.js"),
+      "utf8",
+    );
+    assert.ok(workerSource.includes('let delegate = "GPU";'));
+    await context.route("**/vision/pose-worker.js", (route) =>
+      route.fulfill({
+        contentType: "text/javascript",
+        body: workerSource.replace(
+          'let delegate = "GPU";',
+          `let delegate = "GPU"; const realCreate = PoseLandmarker.createFromOptions.bind(PoseLandmarker); PoseLandmarker.createFromOptions = (files,options) => {if(options.baseOptions.delegate === 'GPU')throw Error('Explicit test of unavailable GPU');return realCreate(files,options);};`,
+        ),
+      }),
+    );
+    const beforeCpu = await page.evaluate(() => window.__poseMessages.length);
     await page
       .getByRole("button", { name: "Start camera", exact: true })
       .click();
     await page.getByText(/^ready · camera on$/).waitFor({ timeout: 120000 });
+    await page.waitForFunction(
+      (count) => window.__poseMessages.length > count,
+      beforeCpu,
+      { timeout: 60000 },
+    );
+    assert.match(
+      await page
+        .locator("dt")
+        .filter({ hasText: /^Runtime$/ })
+        .locator("..")
+        .innerText(),
+      /CPU/,
+    );
     await page
       .getByRole("button", { name: "Upload Analysis", exact: true })
       .click();

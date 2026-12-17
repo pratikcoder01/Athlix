@@ -182,6 +182,22 @@ test("online alignment preserves uncertainty across tracking loss rather than in
   assert.equal(after.uncertain, true);
   assert.throws(() => new OnlineAlignment([]));
 });
+test("alignment progress does not retreat when an athlete repeats a prior shape", () => {
+  const values = [0, 0.5, 1, 0.25, 0],
+    alignment = new OnlineAlignment(
+      values.map((v, i) => ({ timestamp: i * 100, features: [v, v, v, v] })),
+    );
+  let progress = 0;
+  for (let i = 0; i < 20; i++) {
+    const value = values[i % values.length],
+      result = alignment.update(i * 100, [value, value, value, value]);
+    if (result.progress !== null) {
+      assert.ok(result.progress >= progress);
+      progress = result.progress;
+    }
+    assert.equal(result.complete, false);
+  }
+});
 test("a completed broad temporal movement is emitted once, never as a named punch", () => {
   const engine = new PoseEngine(0.75, 1),
     start = pose();

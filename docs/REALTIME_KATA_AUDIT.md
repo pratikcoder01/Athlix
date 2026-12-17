@@ -89,16 +89,21 @@ Firebase 8 passed, Python 40 passed. Baseline logs also contain Node punycode an
 legacy url.parse deprecation warnings. Those historical green checks do not
 qualify the new source.
 
-New local checks have passed: client 89 tests; backend 429 passed/9 skipped without
+New local checks have passed: client 90 tests; backend 429 passed/9 skipped without
 its isolated Mongo/Firebase services, including a real Mongoose password-middleware
 test; Python 45 tests in the existing constrained virtual environment; lint and
 both type checks. The browser test runs the actual pinned worker, WASM and model
 against an explicitly generated blank camera input and checks no invented person,
 no frame writes, stop/restart/unmount, denial, responsive layout and axe rules.
-It passed with actual GPU runtime on Edge. Local browser serving uses compiled
+It passed with actual GPU runtime and CPU/WASM fallback on Edge. The latter
+faults GPU construction only; actual CPU model results remain unmodified.
+Local browser serving uses compiled
 Next HTML/chunks without a listening server, so it does not qualify dynamic SSR,
 API rewrites or production hosting. Actual HTTP/service/container regressions are
 delegated to the existing CI workflow, with the new browser suite included.
+The Vercel build command now uses `npm run build`, so the same verified asset
+provisioning lifecycle runs on a fresh hosted build instead of being skipped by
+the old direct `next build` override. `predev` also provisions fresh local checkouts.
 No physical camera, human karate accuracy, iOS/Android hardware, instructor
 reference, trained recognition or production deployment acceptance is claimed.
 

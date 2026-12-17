@@ -68,7 +68,7 @@ export class OnlineAlignment {
       next[j] = distance + Math.min(this.row[j], next[j - 1], this.row[j - 1]);
     }
     let best = this.position + 1;
-    for (let j = Math.max(1, this.position); j <= high; j++)
+    for (let j = Math.max(1, this.position + 1); j <= high; j++)
       if (next[j] < next[best]) best = j;
     this.row = next;
     if (!Number.isFinite(next[best]))
