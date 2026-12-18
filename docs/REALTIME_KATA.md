@@ -4,8 +4,10 @@ Open `/kata` → **Live Analysis** → Start camera. Camera access requires HTTP
 (loopback is allowed by browsers). Stop before changing devices. Keep shoulders,
 wrists, hips, ankles and feet inside the guide for eight consecutive samples,
 then Begin practice. Pause disables tracks; Stop ends them and releases the model.
-Switching back to Upload Analysis also releases the live camera. Upload Analysis
-retains its existing consent, authentication and isolated FastAPI processing.
+Switching back to Upload Analysis also releases the live camera. Video files
+default to [on-device analysis](VIDEO_FILE_ANALYSIS.md). The explicitly selected
+Server analysis option retains existing consent, authentication and isolated
+FastAPI processing.
 
 ## Runtime and privacy
 

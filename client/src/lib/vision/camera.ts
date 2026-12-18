@@ -14,7 +14,7 @@ type Model = {
   close: () => void;
 };
 /** One model call and one transferable bitmap at a time; no network frame path. */
-class Inference {
+export class PoseInference {
   worker: Worker | null = null;
   model: Model | null = null;
   disposed = false;
@@ -128,7 +128,7 @@ class Inference {
     if (this.disposed) throw Error("Stopped");
     if (this.worker) {
       const canvas = document.createElement("canvas"),
-        ratio = Math.min(1, 640 / video.videoWidth);
+        ratio = Math.min(1, 640 / Math.max(video.videoWidth,video.videoHeight));
       canvas.width = Math.round(video.videoWidth * ratio);
       canvas.height = Math.round(video.videoHeight * ratio);
       canvas
@@ -194,7 +194,7 @@ class Inference {
 }
 export class CameraController {
   private stream: MediaStream | null = null;
-  private inference: Inference | null = null;
+  private inference: PoseInference | null = null;
   private epoch = 0;
   private callback: number | null = null;
   private timer: number | null = null;
@@ -252,7 +252,7 @@ export class CameraController {
     try {
       await this.video.play();
       if (epoch !== this.epoch) throw Error("Stopped");
-      this.inference = new Inference();
+      this.inference = new PoseInference();
       await this.inference.init();
       if (epoch !== this.epoch) throw Error("Stopped");
       this.schedule(epoch);

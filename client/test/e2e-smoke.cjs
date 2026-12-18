@@ -97,6 +97,7 @@ async function videoTests() {
   });
   await page.route('**/api/cv/status/**',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({task_id:'51c48680-38ce-4cc4-9905-548b310cd5d1',status:'failed',error:'Fixture analysis was interrupted.'})}));
   await page.goto(`${base}/kata`,{waitUntil:'domcontentloaded'});
+  await page.getByRole('button',{name:'Server analysis',exact:true}).click();
   await visible(page.getByRole('button',{name:'Log out',exact:true}));
   await page.locator('#video-upload-input').setInputFiles({name:'fixture.mp4',mimeType:'video/mp4',buffer:Buffer.from('bounded UI fixture')});
   await page.screenshot({path:path.join(output,'video-selected-debug.png')});

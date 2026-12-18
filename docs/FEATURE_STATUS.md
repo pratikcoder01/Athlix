@@ -8,6 +8,11 @@ production. Historical zero-audit statements below describe their dated runs;
 the current audit and remaining development-only advisories are recorded in the
 new audit document.
 
+The follow-up [video-file analysis](VIDEO_FILE_ANALYSIS.md) adds default local
+file decoding/inference while retaining the explicit server-upload option.
+On-device file processing needs no paid CV host; source/runtime checks are
+separate from production release and human movement validation.
+
 Updated 2026-11-28 for source and hosted evidence. The implementation column
 describes code behavior and its regression/fixture coverage; it does **not** mean
 the feature was deployed or accepted against live services. Latest aggregate
