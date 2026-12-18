@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'crypto';
 import { Request, Response, NextFunction } from 'express';
 import jwt, { JwtPayload } from 'jsonwebtoken';
+import type { Types } from 'mongoose';
 import { AuthSession } from '../models/AuthSession';
 import { Profile } from '../models/Profile';
 import { getJwtSecret } from '../config/jwt';
@@ -72,7 +73,7 @@ export const buildAuthUser = (user: any, profile: any) => ({
   discipline: profile?.discipline || 'BJJ', beltRank: profile?.beltRank || 'White',
 });
 
-export const ensureBaseProfile = async (userId: unknown, discipline = 'BJJ', beltRank = 'White') => {
+export const ensureBaseProfile = async (userId: string | Types.ObjectId, discipline = 'BJJ', beltRank = 'White') => {
   // A successful credential check can repair an interrupted signup. Existing
   // athlete edits are never overwritten, including concurrent repair attempts.
   try {

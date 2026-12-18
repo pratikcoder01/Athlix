@@ -1,7 +1,7 @@
-import { Schema, model, Document } from 'mongoose';
+import { Schema, model, Document, Types } from 'mongoose';
 
 export interface ITrainingPlan {
-  athleteId: Schema.Types.ObjectId;
+  athleteId: Types.ObjectId;
   weekOverview: string;
   days: Array<{
     day: string;

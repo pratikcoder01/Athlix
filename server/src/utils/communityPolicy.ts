@@ -13,7 +13,7 @@ export const communityQuerySchema = z.object({
   limit: paginationNumber(50).default(12),
 }).strict();
 
-export const communityVisible = { visibility: { $nin: ['hidden', 'deleted'] } };
+export const communityVisible = { visibility: { $nin: ['hidden', 'deleted'] as const } };
 export const communityVersionFilter = (expectedVersion: number) => expectedVersion === 0
   ? { $or: [{ version: 0 }, { version: { $exists: false } }] } : { version: expectedVersion };
 const expectedVersion = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);

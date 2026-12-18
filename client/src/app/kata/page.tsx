@@ -17,6 +17,8 @@ import { AnimatedBadge } from '../../components/shared/AnimatedBadge';
 import { VideoOverlay } from '../../components/kata/VideoOverlay';
 import FrameInspector from '../../components/kata/FrameInspector';
 import { WebcamRecorder } from '../../components/kata/WebcamRecorder';
+import LiveAnalysis from '../../components/kata/LiveAnalysis';
+import FileAnalysis from '../../components/kata/FileAnalysis';
 
 import {
   ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, 
@@ -25,6 +27,8 @@ import {
 } from 'recharts';
 
 export default function KataAnalyzerPage() {
+  const [analysisMode, setAnalysisMode] = useState<'upload' | 'live'>('upload');
+  const [fileProcessing,setFileProcessing]=useState<'device'|'server'>('device');
   const token = useAuthStore(state => state.token);
   const accountId = useAuthStore(state => state.user?.id);
   const submissionId = useRef<string | null>(null);
@@ -300,6 +304,14 @@ export default function KataAnalyzerPage() {
       <Navbar />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16">
+        <nav aria-label="Analysis mode" className="mb-5 flex flex-wrap gap-3">
+          <button type="button" aria-pressed={analysisMode==='live'} onClick={()=>{setShowWebcam(false);videoRef.current?.pause();setAnalysisMode('live');}} className="min-h-11 rounded border border-border px-5 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-accent">Live Analysis</button>
+          <button type="button" aria-pressed={analysisMode==='upload'} onClick={()=>setAnalysisMode('upload')} className="min-h-11 rounded border border-border px-5 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-accent">Upload Analysis</button>
+        </nav>
+        {analysisMode==='live' && <LiveAnalysis />}
+        {analysisMode==='upload'&&<div className="mb-5"><div role="group" aria-label="Video processing location" className="flex flex-wrap gap-3"><button type="button" aria-pressed={fileProcessing==='device'} className="min-h-11 rounded border border-border px-4 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-accent" onClick={()=>{setShowWebcam(false);videoRef.current?.pause();setFileProcessing('device');}}>On this device</button><button type="button" aria-pressed={fileProcessing==='server'} className="min-h-11 rounded border border-border px-4 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-accent" onClick={()=>setFileProcessing('server')}>Server analysis</button></div><p className="mt-2 text-sm text-text-secondary">On-device analysis keeps the video in your browser. Server analysis requires sign-in, upload consent and a configured video-processing service.</p></div>}
+        {analysisMode==='upload'&&fileProcessing==='device'&&<FileAnalysis/>}
+        <div hidden={analysisMode!=='upload'||fileProcessing!=='server'}>
         
         {/* Page Title Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
@@ -954,6 +966,7 @@ export default function KataAnalyzerPage() {
           </div>
         )}
 
+        </div>
       </main>
 
       <Footer />

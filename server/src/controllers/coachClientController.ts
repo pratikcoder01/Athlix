@@ -12,7 +12,7 @@ const requireCoach = (req: AuthenticatedRequest, res: Response) => {
   if (req.user.role !== 'coach') { res.status(403).json({ success: false, message: 'Approved coach account required' }); return false; }
   return true;
 };
-const relationship = (coachId: unknown, athleteId: string) => ({ coachId, athleteId, status: { $in: ['accepted', 'completed'] } });
+const relationship = (coachId: Types.ObjectId, athleteId: string) => ({ coachId, athleteId, status: { $in: ['accepted', 'completed'] as const } });
 
 export const listCoachClients = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   try {
