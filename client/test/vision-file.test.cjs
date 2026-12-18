@@ -63,6 +63,8 @@ test("selected-file policy rejects mismatched types and oversized/empty files", 
     { name: "x.mp4", type: "video/mp4", size: FILE_LIMITS.bytes + 1 },
     { name: "x.avi", type: "video/avi", size: 1 },
     { name: "x.mp4", type: "text/html", size: 1 },
+      { name: "x.constructor", type: "", size: 1 },
+      { name: "x.__proto__", type: "", size: 1 },
   ])
     assert.throws(() => validateFile(file));
 });

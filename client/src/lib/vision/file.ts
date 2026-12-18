@@ -29,7 +29,7 @@ export function validateFile(file: {
     throw Error("Choose a non-empty video of 25 MB or less.");
   if (
     !extension ||
-    !types[extension] ||
+    !Object.hasOwn(types,extension) ||
     (file.type && file.type !== types[extension])
   )
     throw Error(
