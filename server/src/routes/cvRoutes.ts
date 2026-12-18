@@ -4,7 +4,7 @@ import rateLimit from 'express-rate-limit';
 import path from 'path';
 import { AuthenticatedRequest } from '../types';
 import protect from '../middleware/authMiddleware';
-import { analyzeVideo, deleteVideoResult, getVideoStatus, MAX_VIDEO_BYTES, requireCvConfigured } from '../controllers/cvController';
+import { analyzeVideo, deleteVideoResult, getVideoStatus, MAX_VIDEO_BYTES, requireCvConfigured, videoServiceAvailability } from '../controllers/cvController';
 import { createCvUploadHandler } from '../utils/cvUploadLifecycle';
 
 const router = Router();
@@ -25,6 +25,7 @@ const upload = multer({
 const uploadLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 5, keyGenerator: (req: AuthenticatedRequest) => String(req.user?._id), standardHeaders: true, legacyHeaders: false, message: { message: 'Too many video submissions. Please retry in 15 minutes.' } });
 
 router.use(protect);
+router.get('/availability', videoServiceAvailability);
 router.use(requireCvConfigured);
 router.post('/analyze', uploadLimiter, createCvUploadHandler(upload.single('file'), analyzeVideo));
 router.get('/status/:id', getVideoStatus);

@@ -130,13 +130,11 @@ const fixture = path.resolve(
         .count(),
       0,
     );
-    await page
-      .locator("#device-video-file")
-      .setInputFiles({
-        name: "invalid.mp4",
-        mimeType: "video/mp4",
-        buffer: Buffer.from("not a video"),
-      });
+    await page.locator("#device-video-file").setInputFiles({
+      name: "invalid.mp4",
+      mimeType: "video/mp4",
+      buffer: Buffer.from("not a video"),
+    });
     await page
       .getByRole("alert")
       .filter({ hasText: "could not decode" })
@@ -205,6 +203,102 @@ const fixture = path.resolve(
     const sp = await signed.newPage();
     await sp.goto(base + "/kata", { waitUntil: "domcontentloaded" });
     await sp.getByRole("button", { name: "Log out", exact: true }).waitFor();
+    await sp
+      .getByRole("status")
+      .filter({ hasText: "Server analysis is currently unavailable" })
+      .waitFor();
+    assert.ok(
+      await sp
+        .getByRole("button", { name: "Server analysis", exact: true })
+        .isDisabled(),
+    );
+    // Older deployed APIs have no discovery endpoint: keep local analysis usable.
+    await sp.route("**/api/cv/availability", (route) =>
+      route.fulfill({ status: 404, body: "Not found" }),
+    );
+    await sp.reload({ waitUntil: "domcontentloaded" });
+    await sp
+      .getByRole("status")
+      .filter({ hasText: "Server analysis is currently unavailable" })
+      .waitFor();
+    assert.ok(
+      await sp
+        .getByRole("button", { name: "Server analysis", exact: true })
+        .isDisabled(),
+    );
+    await sp.route("**/api/cv/availability", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: '{"configured":true}',
+      }),
+    );
+    let uploads = 0;
+    await sp.route("**/api/cv/analyze", (route) => {
+      uploads++;
+      return route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: '{"message":"Video analysis is not configured. Please try again later."}',
+      });
+    });
+    await sp.reload({ waitUntil: "domcontentloaded" });
+    await sp
+      .getByRole("button", { name: "Server analysis", exact: true })
+      .click();
+    await sp.locator("#video-upload-input").setInputFiles(fixture);
+    await sp.getByRole("checkbox", { name: /permission to upload/ }).check();
+    await sp.getByRole("button", { name: /Run Pose Analysis/i }).click();
+    await sp
+      .getByRole("heading", { name: "Analysis Failed", exact: true })
+      .waitFor();
+    assert.equal(
+      await sp.getByRole("button", { name: "Try Again", exact: true }).count(),
+      0,
+    );
+    assert.ok(
+      await sp
+        .getByRole("button", { name: "Server analysis", exact: true })
+        .isDisabled(),
+    );
+    await sp
+      .getByRole("button", { name: "Use this video on my device", exact: true })
+      .click();
+    await sp.getByText(/Selected: blank-pose-2s.webm/).waitFor();
+    assert.equal(
+      await sp.getByRole("heading", { name: "Video analysis summary" }).count(),
+      0,
+    );
+    await sp
+      .getByRole("button", {
+        name: "Analyze video on this device",
+        exact: true,
+      })
+      .click();
+    await sp
+      .getByRole("heading", { name: "Video analysis summary", exact: true })
+      .waitFor({ timeout: 180000 });
+    await sp
+      .getByText(
+        "Analysis complete. No reliable full-body pose was observed; no technique or score is invented.",
+        { exact: true },
+      )
+      .waitFor();
+    assert.equal(uploads, 1, "Recovery must not upload the video again");
+    await sp
+      .getByRole("button", { name: "Live Analysis", exact: true })
+      .click();
+    await sp
+      .getByRole("button", { name: "Upload Analysis", exact: true })
+      .click();
+    assert.equal(
+      await sp.getByText(/Selected: blank-pose-2s/).count(),
+      0,
+      "Consumed handoff must not resurrect a cleared file",
+    );
+    console.log(
+      "PASS absent/unconfigured server gates and real decoded-file recovery without re-selection or re-upload",
+    );
     await sp.locator("#device-video-file").setInputFiles(fixture);
     await sp
       .getByRole("button", {

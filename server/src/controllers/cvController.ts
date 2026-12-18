@@ -21,9 +21,15 @@ function serviceConfig() {
 
 export function requireCvConfigured(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   if (!serviceConfig()) {
-    return res.status(503).json({ message: 'Video analysis is not configured. Please try again later.' });
+    return res.status(503).json({ code: 'CV_NOT_CONFIGURED', message: 'Video analysis is not configured. Please try again later.' });
   }
   return next();
+}
+
+/** Authenticated feature discovery only; never disclose service URLs or secrets. */
+export function videoServiceAvailability(_req: AuthenticatedRequest, res: Response) {
+  res.setHeader('Cache-Control', 'private, no-store');
+  return res.json({ configured: serviceConfig() !== null });
 }
 
 async function forward(req: AuthenticatedRequest, res: Response, path: string, init: RequestInit = {}, requestId?: string) {

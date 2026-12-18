@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { CONNECTIONS } from "../../lib/vision/engine";
 import {
   VideoFileAnalyzer,
@@ -11,7 +11,13 @@ import { useAuthStore } from "../../store/authStore";
 
 const control =
   "min-h-11 rounded-md border border-border-strong px-4 py-2 text-sm font-semibold hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50";
-export default function FileAnalysis() {
+export default function FileAnalysis({
+  initialFile,
+  onInitialFileConsumed,
+}: {
+  initialFile?: File | null;
+  onInitialFileConsumed?: () => void;
+}) {
   const accountId = useAuthStore((s) => s.user?.id),
     role = useAuthStore((s) => s.user?.role);
   const video = useRef<HTMLVideoElement>(null),
@@ -145,7 +151,7 @@ export default function FileAnalysis() {
         );
     }
   }, [frame, skeleton, layout, busy]);
-  function choose(next: File | null) {
+  const choose = useCallback((next: File | null) => {
     epoch.current++;
     analyzer.current?.stop();
     analyzer.current = null;
@@ -177,7 +183,13 @@ export default function FileAnalysis() {
         error instanceof Error ? error.message : "Video could not be selected.",
       );
     }
-  }
+  }, []);
+  useEffect(() => {
+    if (initialFile) {
+      choose(initialFile);
+      onInitialFileConsumed?.();
+    }
+  }, [initialFile, choose, onInitialFileConsumed]);
   async function run() {
     if (!file || !video.current || busy) return;
     const version = ++epoch.current;

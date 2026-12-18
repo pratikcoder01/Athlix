@@ -87,6 +87,7 @@ async function tournamentTests() {
 }
 async function videoTests() {
   const {context,page}=await pageFor('athlete');let uploads=0;const requestIds=[];
+  await page.route('**/api/cv/availability',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({configured:true})}));
   let finishLateReply;const lateReply=new Promise(resolve=>{finishLateReply=resolve;});
   await page.route('**/api/cv/analyze',async route=>{
     uploads++;assert.equal(route.request().headers().authorization,'Bearer fixture-api-token');
@@ -112,7 +113,7 @@ async function videoTests() {
   assert.notEqual(requestIds[2],requestIds[1],'Confirmed terminal failure must permit a new analysis operation');
   await page.getByRole('button',{name:'Try Again',exact:true}).click();await visible(page.getByRole('heading',{name:'Analyzing Movement Technique',exact:true}));
   await page.getByRole('button',{name:'Log out',exact:true}).click();await lateReply;
-  await page.locator('#video-upload-input').waitFor({state:'attached'});assert.equal(await page.getByRole('heading',{name:'Analyzing Movement Technique',exact:true}).count(),0);
+  await page.locator('#device-video-file').waitFor({state:'attached'});assert.equal(await page.getByRole('heading',{name:'Analyzing Movement Technique',exact:true}).count(),0);
   assert.equal(await page.getByText('fixture.mp4',{exact:true}).count(),0);
   console.log('PASS video consent, stable retry/new-job UUIDs, terminal failures and in-flight logout cleanup');await context.close();
 }

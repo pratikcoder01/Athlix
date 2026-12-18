@@ -51,6 +51,13 @@ create a journal record or establish qualified coaching approval.
 Choose **Server analysis** explicitly to use the original authenticated upload,
 consent, request UUID/retry, private ownership, result polling, deletion and
 FastAPI resource limits. That path still needs a configured, running CV service.
+The page checks authenticated `/api/cv/availability` before enabling that option.
+An unconfigured processor, an older API without this endpoint, or a failed check
+leaves server analysis disabled while local analysis remains available. If server
+processing fails after selection, **Use this video on my device** carries the
+selected file into the local workspace; choose **Analyze video on this device**
+to start. No second upload or file selection is needed. This configuration check
+does not guarantee upstream service health.
 The browser path never silently uploads a file when local decoding fails.
 No paid service, backend secret or deployment-protection change is required to
 enable the default on-device option. The existing paid Render CV template is
