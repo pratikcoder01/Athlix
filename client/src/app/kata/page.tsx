@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { 
@@ -19,6 +19,7 @@ import FrameInspector from '../../components/kata/FrameInspector';
 import { WebcamRecorder } from '../../components/kata/WebcamRecorder';
 import LiveAnalysis from '../../components/kata/LiveAnalysis';
 import FileAnalysis from '../../components/kata/FileAnalysis';
+import {getVideoServiceAvailability} from '../../lib/cvAvailability';
 
 import {
   ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, 
@@ -29,10 +30,13 @@ import {
 export default function KataAnalyzerPage() {
   const [analysisMode, setAnalysisMode] = useState<'upload' | 'live'>('upload');
   const [fileProcessing,setFileProcessing]=useState<'device'|'server'>('device');
+  const [serverAvailability,setServerAvailability]=useState<'checking'|'available'|'unavailable'>('checking');
+  const [deviceSelection,setDeviceSelection]=useState<{file:File;owner:string|undefined}|null>(null);
   const token = useAuthStore(state => state.token);
   const accountId = useAuthStore(state => state.user?.id);
   const submissionId = useRef<string | null>(null);
   const uploadRequest = useRef<AbortController | null>(null);
+  const selectedFileOwner=useRef<string|undefined>(undefined);
   const [consent, setConsent] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
@@ -56,6 +60,14 @@ export default function KataAnalyzerPage() {
   const [videoDimensions, setVideoDimensions] = useState({ width: 640, height: 360 });
 
   const BACKEND_URL = `${(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000').replace(/\/$/, '')}/api/cv`;
+  const consumeDeviceSelection=useCallback(()=>setDeviceSelection(null),[]);
+
+  useEffect(()=>{
+    if(!token){setServerAvailability('unavailable');return;}
+    const controller=new AbortController();let active=true;setServerAvailability('checking');
+    void getVideoServiceAvailability(BACKEND_URL,token,AbortSignal.any([controller.signal,AbortSignal.timeout(5000)])).then(available=>{if(active)setServerAvailability(available?'available':'unavailable');});
+    return()=>{active=false;controller.abort();};
+  },[token,BACKEND_URL]);
 
   useEffect(() => {
     return () => { if (videoUrl) URL.revokeObjectURL(videoUrl); };
@@ -65,6 +77,7 @@ export default function KataAnalyzerPage() {
     // Never retain another signed-in account's video/result workspace.
     uploadRequest.current?.abort();
     submissionId.current = null;
+    selectedFileOwner.current=undefined;setDeviceSelection(null);setFileProcessing('device');
     setSelectedFile(null); setVideoUrl(null); setTaskId(null); setResult(null);
     setStatus('idle'); setConsent(false); setErrorMsg(null); setShowWebcam(false);
     return () => uploadRequest.current?.abort();
@@ -80,6 +93,7 @@ export default function KataAnalyzerPage() {
       return;
     }
     setSelectedFile(file);
+    selectedFileOwner.current=useAuthStore.getState().user?.id;
     submissionId.current = crypto.randomUUID();
     setVideoUrl(URL.createObjectURL(file));
     setConsent(false);
@@ -102,6 +116,7 @@ export default function KataAnalyzerPage() {
   // Start analysis by sending file to FastAPI
   const triggerAnalysis = async () => {
     if (!selectedFile) return;
+    if(serverAvailability!=='available'){setStatus('failed');setErrorMsg('Server analysis is unavailable. Use on-device analysis for this video.');return;}
     if (!token || !consent) {
       setErrorMsg('Sign in and consent to server-side processing before analysis.');
       return;
@@ -131,6 +146,7 @@ export default function KataAnalyzerPage() {
 
       if (!response.ok) {
         const errorData = await response.json();
+        if(!controller.signal.aborted&&useAuthStore.getState().user?.id===submittingAccount&&response.status===503&&(errorData.code==='CV_NOT_CONFIGURED'||/not configured/i.test(errorData.message||'')))setServerAvailability('unavailable');
         throw new Error(errorData.message || 'Failed to start video processing');
       }
 
@@ -265,6 +281,7 @@ export default function KataAnalyzerPage() {
   // Reset page state
   const resetAnalyzer = () => {
     submissionId.current = null;
+    selectedFileOwner.current=undefined;
     if (taskId && token && ['completed', 'failed'].includes(status)) {
       void fetch(`${BACKEND_URL}/status/${taskId}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } }).catch(() => undefined);
     }
@@ -279,6 +296,14 @@ export default function KataAnalyzerPage() {
     setResult(null);
     setIsPlaying(false);
     setCurrentTime(0);
+  };
+
+  const useDeviceAnalysis=()=>{
+    if(fileProcessing==='device')return;
+    const file=selectedFileOwner.current===accountId?selectedFile:null;
+    setDeviceSelection(file?{file,owner:accountId}:null);
+    uploadRequest.current?.abort();videoRef.current?.pause();setShowWebcam(false);
+    resetAnalyzer();setFileProcessing('device');
   };
 
   // Generate Recharts Line data (sampled every 10 frames to avoid lag)
@@ -309,8 +334,8 @@ export default function KataAnalyzerPage() {
           <button type="button" aria-pressed={analysisMode==='upload'} onClick={()=>setAnalysisMode('upload')} className="min-h-11 rounded border border-border px-5 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-accent">Upload Analysis</button>
         </nav>
         {analysisMode==='live' && <LiveAnalysis />}
-        {analysisMode==='upload'&&<div className="mb-5"><div role="group" aria-label="Video processing location" className="flex flex-wrap gap-3"><button type="button" aria-pressed={fileProcessing==='device'} className="min-h-11 rounded border border-border px-4 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-accent" onClick={()=>{setShowWebcam(false);videoRef.current?.pause();setFileProcessing('device');}}>On this device</button><button type="button" aria-pressed={fileProcessing==='server'} className="min-h-11 rounded border border-border px-4 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-accent" onClick={()=>setFileProcessing('server')}>Server analysis</button></div><p className="mt-2 text-sm text-text-secondary">On-device analysis keeps the video in your browser. Server analysis requires sign-in, upload consent and a configured video-processing service.</p></div>}
-        {analysisMode==='upload'&&fileProcessing==='device'&&<FileAnalysis/>}
+        {analysisMode==='upload'&&<div className="mb-5"><div role="group" aria-label="Video processing location" className="flex flex-wrap gap-3"><button type="button" aria-pressed={fileProcessing==='device'} className="min-h-11 rounded border border-border px-4 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-accent" onClick={useDeviceAnalysis}>On this device</button><button type="button" aria-pressed={fileProcessing==='server'} disabled={serverAvailability!=='available'} className="min-h-11 rounded border border-border px-4 py-2 font-semibold focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50" onClick={()=>setFileProcessing('server')}>Server analysis</button></div><p role="status" className="mt-2 text-sm text-text-secondary">{serverAvailability==='available'?'On-device analysis keeps your video in this browser. Server analysis sends it to the configured processor after sign-in and consent.':serverAvailability==='checking'?'On-device analysis is ready. Checking server availability…':'On-device analysis is ready. Server analysis is currently unavailable; use On this device to analyze your video.'}</p></div>}
+        {analysisMode==='upload'&&fileProcessing==='device'&&<FileAnalysis initialFile={deviceSelection?.owner===accountId?deviceSelection?.file:null} onInitialFileConsumed={consumeDeviceSelection}/>}
         <div hidden={analysisMode!=='upload'||fileProcessing!=='server'}>
         
         {/* Page Title Header */}
@@ -504,14 +529,15 @@ export default function KataAnalyzerPage() {
             <p className="text-text-secondary text-sm mb-6 leading-relaxed">
               {errorMsg}
             </p>
-            <div className="flex gap-4">
+            <div className="flex flex-wrap justify-center gap-4">
+              <button type="button" onClick={useDeviceAnalysis} className="min-h-11 px-6 py-2.5 bg-accent text-accent-ink rounded-md font-bold">Use this video on my device</button>
               <button 
                 onClick={resetAnalyzer}
                 className="px-6 py-2.5 bg-secondary text-text-primary rounded-xl font-bold border border-border hover:bg-surface transition-colors"
               >
                 Go Back
               </button>
-              {selectedFile && (
+              {selectedFile && serverAvailability==='available' && (
                 <button 
                   onClick={triggerAnalysis}
                   className="px-6 py-2.5 bg-accent text-accent-ink rounded-md font-bold hover:bg-accent-hover transition-colors duration-200"

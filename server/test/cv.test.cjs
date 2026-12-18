@@ -54,6 +54,14 @@ test('CV routes fail closed when internal service configuration is missing', asy
   finally { process.env.CV_SERVICE_API_KEY = saved; }
   assert.equal(f.calls.length, 0);
 });
+test('CV availability requires authentication and reveals only configuration state',async t=>{
+ const f=await fixture(t);
+ assert.equal((await nativeFetch(`${f.url}/availability`)).status,401);
+ const enabled=await nativeFetch(`${f.url}/availability`,{headers:f.headers});assert.equal(enabled.status,200);assert.equal(enabled.headers.get('cache-control'),'private, no-store');assert.deepEqual(await enabled.json(),{configured:true});
+ const saved=process.env.CV_SERVICE_API_KEY;process.env.CV_SERVICE_API_KEY='';
+ try{const disabled=await nativeFetch(`${f.url}/availability`,{headers:f.headers});assert.equal(disabled.status,200);assert.deepEqual(await disabled.json(),{configured:false});const upload=await f.upload();assert.equal(upload.status,503);assert.equal((await upload.json()).code,'CV_NOT_CONFIGURED');}finally{process.env.CV_SERVICE_API_KEY=saved;}
+ assert.equal(f.calls.length,0);
+});
 
 test('video upload requires explicit consent and matching supported media type', async t => {
   const f = await fixture(t);

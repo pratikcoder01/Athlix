@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 
 async function installSession(context, user, token = 'fixture-api-token') {
   let signedIn = !!user;
+  await context.route('**/api/cv/availability',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({configured:false})}));
   await context.route('**/api/notifications?**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, notifications: [], unreadCount: 0, page: 1, hasMore: false }) }));
   await context.route('**/api/auth/session', async route => {
     assert.equal(route.request().method(), 'POST');
